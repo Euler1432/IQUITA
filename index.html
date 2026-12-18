@@ -1,0 +1,626 @@
+
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FELIZ CUMPLEAÑOS 💜</title>
+  <style>
+    :root {
+      --bg: #07040e;
+      --purple-1: #c084fc;
+      --purple-2: #9333ea;
+      --purple-3: #e879f9;
+      --text: #f5e9ff;
+      --muted: #d8b4fe;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 62%, #22093f 0%, var(--bg) 72%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: grid;
+      place-items: center;
+      padding:
+        max(0.65rem, env(safe-area-inset-top))
+        max(0.65rem, env(safe-area-inset-right))
+        max(0.85rem, env(safe-area-inset-bottom))
+        max(0.65rem, env(safe-area-inset-left));
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .stage-label {
+      position: fixed;
+      top: max(0.65rem, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      font-size: clamp(0.64rem, 1.8vw, 0.76rem);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(216, 180, 254, 0.78);
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: clamp(1rem, 3vw, 1.75rem) clamp(0.85rem, 2.8vw, 1.35rem);
+      width: min(720px, 100%);
+      max-height: calc(100dvh - 1.5rem);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: clamp(16px, 3vw, 24px);
+      background: rgba(12, 6, 24, 0.78);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 0 65px rgba(147, 51, 234, 0.45);
+      opacity: 0;
+      transform: translateY(22px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    .card.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .card-title {
+      font-size: clamp(1.15rem, 4.6vw, 2.05rem);
+      letter-spacing: 0.05em;
+      color: #f5e9ff;
+      text-shadow: 0 0 22px rgba(232, 121, 249, 0.65);
+      margin-bottom: clamp(0.35rem, 1.2vw, 0.65rem);
+    }
+
+    .subtitle {
+      color: var(--text);
+      font-size: clamp(0.9rem, 3.2vw, 1.28rem);
+      line-height: 1.4;
+      margin-bottom: clamp(0.3rem, 1vw, 0.6rem);
+    }
+
+    .from {
+      color: var(--muted);
+      font-size: clamp(0.82rem, 2.6vw, 0.98rem);
+      margin-bottom: 0.28rem;
+    }
+
+    .note {
+      color: rgba(232, 121, 249, 0.94);
+      font-size: clamp(0.78rem, 2.5vw, 0.92rem);
+      line-height: 1.4;
+      margin-bottom: clamp(0.7rem, 2vw, 1.15rem);
+    }
+
+    /* Grilla de 10 tarjetitas 3D con ? RGB OLED */
+    .songs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: clamp(0.45rem, 1.5vw, 0.72rem);
+      margin-bottom: clamp(0.75rem, 2vw, 1.15rem);
+      perspective: 900px;
+    }
+
+    .flip-card {
+      height: clamp(78px, 14vh, 102px);
+      min-height: 74px;
+      text-decoration: none;
+      display: block;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      opacity: 0;
+      transform: translateY(14px) scale(0.9);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .flip-card.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card:hover .flip-inner,
+    .flip-card:active .flip-inner {
+      filter: brightness(1.14);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 13px;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.42rem;
+      text-align: center;
+    }
+
+    .flip-front {
+      transform: rotateY(0deg);
+      z-index: 2;
+      background: #05020a;
+      border: 2px solid transparent;
+      background-image:
+        linear-gradient(#06030c, #06030c),
+        linear-gradient(125deg, #c084fc, #a855f7, #ec4899, #22d3ee, #c084fc);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      background-size: 100% 100%, 300% 300%;
+      animation: rgbBorder 3.2s linear infinite;
+      box-shadow:
+        0 0 14px rgba(192, 132, 252, 0.45),
+        inset 0 0 14px rgba(168, 85, 247, 0.2);
+    }
+
+    .flip-card.flipped .flip-front {
+      visibility: hidden;
+      transition: visibility 0s linear 0.4s;
+    }
+
+    .q-mark {
+      font-size: clamp(1.45rem, 4.5vw, 2.05rem);
+      font-weight: 800;
+      background: linear-gradient(120deg, #e879f9, #c084fc, #38bdf8, #f472b6, #e879f9);
+      background-size: 260% 260%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbBorder 2.6s linear infinite;
+      line-height: 1;
+    }
+
+    .q-num {
+      margin-top: 0.18rem;
+      font-size: clamp(0.58rem, 1.8vw, 0.68rem);
+      letter-spacing: 0.14em;
+      color: rgba(216, 180, 254, 0.85);
+    }
+
+    .flip-back {
+      transform: rotateY(180deg);
+      z-index: 1;
+      background: linear-gradient(145deg, rgba(88, 28, 135, 0.92), rgba(24, 9, 44, 0.96));
+      border: 1px solid rgba(232, 121, 249, 0.62);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+      color: var(--text);
+      gap: 0.14rem;
+      visibility: hidden;
+    }
+
+    .flip-card.flipped .flip-back {
+      visibility: visible;
+      z-index: 3;
+      transition: visibility 0s linear 0.4s;
+    }
+
+    .song-title {
+      font-size: clamp(0.64rem, 2.1vw, 0.76rem);
+      font-weight: 700;
+      line-height: 1.18;
+      color: #fff;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .song-artist {
+      font-size: clamp(0.56rem, 1.8vw, 0.65rem);
+      color: #d8b4fe;
+      line-height: 1.15;
+    }
+
+    .song-open {
+      margin-top: 0.1rem;
+      font-size: clamp(0.54rem, 1.6vw, 0.62rem);
+      color: #f0abfc;
+      opacity: 0.92;
+    }
+
+    @keyframes rgbBorder {
+      0% { background-position: 0% 50%, 0% 50%; }
+      50% { background-position: 100% 50%, 100% 50%; }
+      100% { background-position: 0% 50%, 0% 50%; }
+    }
+
+    .replay-btn {
+      background: rgba(147, 51, 234, 0.24);
+      color: var(--text);
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      padding: 0.52rem 1.05rem;
+      min-height: 36px;
+      border-radius: 999px;
+      font-size: clamp(0.76rem, 2.4vw, 0.84rem);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .replay-btn:hover {
+      background: rgba(192, 132, 252, 0.35);
+    }
+
+    @media (max-width: 560px) {
+      .songs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-height: 660px) {
+      .stage-label {
+        display: none;
+      }
+
+      .card {
+        max-height: calc(100dvh - 0.9rem);
+        padding-top: 0.85rem;
+        padding-bottom: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div class="stage-label" id="stageLabel">SEED</div>
+
+  <main class="card" id="card">
+    <h1 class="card-title">FELIZ CUMPLEAÑOS 💜</h1>
+    <p class="subtitle">
+      eres la pendejita más importante para mí, feliz cumpleaños japonesita
+    </p>
+    <p class="from">de nozomi:</p>
+    <p class="note">
+      se nota que eres súper tierna y adorable, ¡feliz cumpleaños 🪻💜!
+    </p>
+
+    <div class="songs-grid" id="songsGrid"></div>
+
+    <button class="replay-btn" id="replayBtn" type="button">Ver florecer de nuevo</button>
+  </main>
+
+  <script>
+    const songs = [
+      { title: "Something Happened To My Heart", artist: "T-MAX", url: "https://www.youtube.com/watch?v=FGN3wJoE-RI" },
+      { title: "Reset", artist: "Tiger JK feat. Jinsil", url: "https://www.youtube.com/watch?v=i1KCK2ihvNw" },
+      { title: "Pasilyo", artist: "SunKissed Lola", url: "https://www.youtube.com/watch?v=lDTA9DdO8Sg" },
+      { title: "A Thousand Years", artist: "John Michael Howell, JVKE, ZVC", url: "https://www.youtube.com/watch?v=fbCtipc2mZs" },
+      { title: "golden hour", artist: "JVKE", url: "https://www.youtube.com/watch?v=PEM0Vs8jf1w" },
+      { title: "Spring", artist: "Kim Jung Mi", url: "https://www.youtube.com/watch?v=y-HggMa1c4Q" },
+      { title: "Harvey", artist: "Her's", url: "https://www.youtube.com/watch?v=3Y02Y89mebE" },
+      { title: "Those Years Are Over", artist: "Sha La Das", url: "https://www.youtube.com/watch?v=Aey2Ae4TwQI" },
+      { title: "Lost On You (Live)", artist: "LP", url: "https://www.youtube.com/watch?v=wDjeBNv6ip0" },
+      { title: "Ladybug PV Theme Song", artist: "Miraculous Ladybug", url: "https://www.youtube.com/watch?v=S5o0oOq1mi4" }
+    ];
+
+    const songsGrid = document.getElementById("songsGrid");
+    let songTimers = [];
+
+    function buildSongCards() {
+      songsGrid.innerHTML = "";
+      songs.forEach((song, idx) => {
+        const a = document.createElement("a");
+        a.className = "flip-card";
+        a.href = song.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.innerHTML = `
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <span class="q-mark">?</span>
+              <span class="q-num">#${idx + 1}</span>
+            </div>
+            <div class="flip-face flip-back">
+              <span class="song-title">${song.title}</span>
+              <span class="song-artist">${song.artist}</span>
+              <span class="song-open">Abrir en YouTube ↗</span>
+            </div>
+          </div>
+        `;
+        songsGrid.appendChild(a);
+      });
+    }
+
+    function clearSongTimers() {
+      songTimers.forEach((id) => clearTimeout(id));
+      songTimers = [];
+    }
+
+    function startSongReveal() {
+      clearSongTimers();
+      const cards = Array.from(songsGrid.querySelectorAll(".flip-card"));
+      cards.forEach((el) => el.classList.remove("show", "flipped"));
+
+      const appearStep = 220;
+      const pauseBeforeFlip = 550;
+      const flipStep = 240;
+
+      cards.forEach((el, i) => {
+        songTimers.push(setTimeout(() => {
+          el.classList.add("show");
+        }, i * appearStep));
+      });
+
+      const flipStart = cards.length * appearStep + pauseBeforeFlip;
+      cards.forEach((el, i) => {
+        songTimers.push(setTimeout(() => {
+          el.classList.add("flipped");
+        }, flipStart + i * flipStep));
+      });
+    }
+
+    buildSongCards();
+
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const card = document.getElementById("card");
+    const stageLabel = document.getElementById("stageLabel");
+    const replayBtn = document.getElementById("replayBtn");
+
+    let w, h;
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const purplePalette = ["#7e22ce", "#a855f7", "#c084fc", "#d8b4fe", "#e879f9", "#f0abfc"];
+
+    const hearts = Array.from({ length: 32 }, () => ({
+      x: Math.random() * w,
+      y: h + Math.random() * h,
+      size: 9 + Math.random() * 14,
+      speed: 0.55 + Math.random() * 1.15,
+      drift: (Math.random() - 0.5) * 0.8,
+      alpha: 0.28 + Math.random() * 0.45,
+      color: purplePalette[Math.floor(Math.random() * purplePalette.length)]
+    }));
+
+    function drawAurora(time) {
+      const ribbons = [
+        { yBase: h * 0.22, amp: Math.min(55, h * 0.08), colorA: "rgba(168, 85, 247, 0.22)", colorB: "rgba(232, 121, 249, 0)", speed: 0.55 },
+        { yBase: h * 0.36, amp: Math.min(70, h * 0.1), colorA: "rgba(126, 34, 206, 0.24)", colorB: "rgba(192, 132, 252, 0)", speed: -0.4 },
+        { yBase: h * 0.54, amp: Math.min(60, h * 0.09), colorA: "rgba(217, 70, 239, 0.16)", colorB: "rgba(88, 28, 135, 0)", speed: 0.32 }
+      ];
+
+      for (const r of ribbons) {
+        ctx.save();
+        const grad = ctx.createLinearGradient(0, r.yBase - 140, 0, r.yBase + 160);
+        grad.addColorStop(0, r.colorB);
+        grad.addColorStop(0.5, r.colorA);
+        grad.addColorStop(1, r.colorB);
+        ctx.fillStyle = grad;
+
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let x = 0; x <= w; x += 28) {
+          const wave =
+            Math.sin(x * 0.0045 + time * r.speed) * r.amp +
+            Math.cos(x * 0.011 - time * 0.25) * (r.amp * 0.35);
+          ctx.lineTo(x, r.yBase + wave);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawHeart(heart, time) {
+      ctx.save();
+      ctx.translate(heart.x, heart.y);
+      ctx.globalAlpha = heart.alpha;
+      ctx.fillStyle = heart.color;
+      ctx.shadowColor = "#c084fc";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      const s = heart.size / 16;
+      ctx.moveTo(0, 5 * s);
+      ctx.bezierCurveTo(-10 * s, -6 * s, -22 * s, 4 * s, 0, 20 * s);
+      ctx.bezierCurveTo(22 * s, 4 * s, 10 * s, -6 * s, 0, 5 * s);
+      ctx.fill();
+      ctx.restore();
+      heart.y -= heart.speed;
+      heart.x += Math.sin(time * 0.03 + heart.y * 0.01) * heart.drift;
+      if (heart.y < -40) {
+        heart.y = h + 30;
+        heart.x = Math.random() * w;
+      }
+    }
+
+    let fallingPetals = [];
+    let startTime = performance.now();
+    let cardShown = false;
+
+    const CYCLE_DURATION = 11500;
+    const CARD_APPEAR_AT = 7600;
+
+    function easeOutCubic(x) {
+      return 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 3);
+    }
+
+    function resetCycle() {
+      clearSongTimers();
+      startTime = performance.now();
+      fallingPetals = [];
+      cardShown = false;
+      card.classList.remove("visible");
+      songsGrid.querySelectorAll(".flip-card").forEach((el) => el.classList.remove("show", "flipped"));
+    }
+
+    replayBtn.addEventListener("click", resetCycle);
+
+    function drawParticle(x, y, radius, color, alpha, blur = 14) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = blur;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function render(now) {
+      const elapsed = now - startTime;
+      const life = Math.min(elapsed / CYCLE_DURATION, 1);
+      const t = elapsed * 0.0022;
+
+      ctx.clearRect(0, 0, w, h);
+
+      drawAurora(t * 0.7);
+
+      if (elapsed >= CARD_APPEAR_AT && !cardShown) {
+        cardShown = true;
+        card.classList.add("visible");
+        startSongReveal();
+      }
+
+      if (cardShown) {
+        for (const heart of hearts) drawHeart(heart, t * 20);
+      }
+
+      const minDim = Math.min(w, h);
+      const scale = minDim < 420 ? 0.85 : minDim < 600 ? 1.12 : 1.35;
+      const baseX = w / 2;
+      const baseY = h * 0.9;
+      const stemHeight = Math.min(h * 0.46, 360) * scale * 0.74 * easeOutCubic(life / 0.36);
+      const topX = baseX + Math.sin(t * 1.4) * 12;
+      const topY = baseY - stemHeight;
+
+      if (life < 0.12) stageLabel.textContent = "SEED";
+      else if (life < 0.24) stageLabel.textContent = "SPROUT";
+      else if (life < 0.42) stageLabel.textContent = "GROWTH";
+      else if (life < 0.78) stageLabel.textContent = "BLOOM";
+      else stageLabel.textContent = "WILT";
+      stageLabel.style.opacity = cardShown ? "0.28" : "0.85";
+
+      const glowRadius = (70 + easeOutCubic((life - 0.3) / 0.4) * 230) * scale * 0.82;
+      const grad = ctx.createRadialGradient(topX, topY, 6, topX, topY, glowRadius);
+      grad.addColorStop(0, "rgba(240, 171, 252, 0.42)");
+      grad.addColorStop(0.5, "rgba(168, 85, 247, 0.18)");
+      grad.addColorStop(1, "rgba(147, 51, 234, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(topX, topY, glowRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (life < 0.18) {
+        const pulse = (6 + Math.sin(t * 6) * 2) * scale * 0.8;
+        drawParticle(baseX, baseY - 14, pulse, "#f5e9ff", 1, 26);
+      }
+
+      if (life >= 0.1) {
+        const steps = 48;
+        for (let i = 0; i <= steps; i++) {
+          const p = i / steps;
+          const y = baseY - stemHeight * p;
+          const wave = Math.sin(y / 48 + t * 1.6) * (14 * p);
+          const x = baseX + wave;
+          drawParticle(x, y, (2.5 + p * 1.3) * scale * 0.78, i % 3 === 0 ? "#e879f9" : "#c084fc", 0.9, 12);
+        }
+
+        const leafProgress = easeOutCubic((life - 0.2) / 0.22);
+        if (leafProgress > 0) {
+          for (const side of [-1, 1]) {
+            const ly = baseY - stemHeight * 0.52;
+            const lx = baseX + Math.sin(ly / 48 + t * 1.6) * (14 * 0.52);
+            for (let k = 1; k <= 14; k++) {
+              const frac = (k / 14) * leafProgress;
+              const px = lx + side * frac * 68 * scale * 0.78;
+              const py = ly - Math.sin(frac * Math.PI) * 32 * scale * 0.78;
+              drawParticle(px, py, 2.5 * scale * 0.78, "#d8b4fe", 0.85, 12);
+            }
+          }
+        }
+      }
+
+      const bloomOpen = easeOutCubic((life - 0.34) / 0.34);
+      if (bloomOpen > 0) {
+        const wiltFactor = Math.max(0, (life - 0.72) / 0.28);
+        const rings = 4;
+
+        for (let r = 0; r < rings; r++) {
+          const petals = 6 + r * 2;
+          const particlesInRing = 42 + r * 16;
+          const radiusBase = (28 + r * 30) * scale * 0.8 * bloomOpen * (1 - wiltFactor * 0.22);
+
+          for (let i = 0; i < particlesInRing; i++) {
+            const angle = (i / particlesInRing) * Math.PI * 2 + t * (r % 2 === 0 ? 0.35 : -0.25);
+            const petalWave = 0.65 + 0.45 * Math.abs(Math.sin(petals * angle * 0.5 + t * 1.2));
+            const dist = radiusBase * petalWave;
+            const px = topX + Math.cos(angle) * dist;
+            const py = topY + Math.sin(angle) * dist * 0.78 + wiltFactor * 30;
+            const color = purplePalette[(i + r) % purplePalette.length];
+
+            drawParticle(px, py, (2.4 + (r === 3 ? 0.9 : 0)) * scale * 0.78, color, (1 - wiltFactor * 0.55) * 0.92, 14);
+
+            if (wiltFactor > 0.05 && Math.random() < 0.035 && fallingPetals.length < 100) {
+              fallingPetals.push({
+                x: px,
+                y: py,
+                vx: (Math.random() - 0.5) * 1.1,
+                vy: 0.7 + Math.random() * 1.6,
+                alpha: 0.85,
+                color
+              });
+            }
+          }
+        }
+
+        drawParticle(topX, topY, (8.5 + Math.sin(t * 4) * 1.8) * scale * 0.8, "#ffffff", 1 - wiltFactor * 0.4, 28);
+      }
+
+      for (let i = fallingPetals.length - 1; i >= 0; i--) {
+        const pt = fallingPetals[i];
+        pt.x += pt.vx + Math.sin(t * 2 + i) * 0.35;
+        pt.y += pt.vy;
+        pt.vy += 0.015;
+        pt.alpha -= 0.006;
+        drawParticle(pt.x, pt.y, 2.6, pt.color, pt.alpha, 9);
+        if (pt.alpha <= 0 || pt.y > h + 20) fallingPetals.splice(i, 1);
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
